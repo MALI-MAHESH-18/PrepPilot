@@ -1,6 +1,23 @@
 import { useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import DashboardPage from "./pages/DashboardPage.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
 import { fetchHealthStatus } from "./services/healthService.js";
+
+/**
+ * Scrolls to the top of the window when changing routes without a hash.
+ */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
 
 export default function App() {
   const [status, setStatus] = useState("checking");
@@ -27,11 +44,35 @@ export default function App() {
   }, []);
 
   return (
-    <LandingPage
-      status={status}
-      healthData={healthData}
-      errorMessage={errorMessage}
-      onRetryHealth={checkBackend}
-    />
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <LandingPage
+              status={status}
+              healthData={healthData}
+              errorMessage={errorMessage}
+              onRetryHealth={checkBackend}
+            />
+          }
+        />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/dashboard"
+          element={
+            <DashboardPage
+              status={status}
+              healthData={healthData}
+              errorMessage={errorMessage}
+              onRetryHealth={checkBackend}
+            />
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }

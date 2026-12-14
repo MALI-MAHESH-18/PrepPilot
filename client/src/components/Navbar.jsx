@@ -1,5 +1,6 @@
 import { ArrowRight, Compass, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { NAV_LINKS } from "../data/landingData.js";
 
 /**
@@ -16,8 +17,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Brand Logo */}
-        <a
-          href="#top"
+        <Link
+          to="/"
           onClick={closeMobileMenu}
           className="group inline-flex items-center gap-2.5 text-white focus:outline-none"
         >
@@ -27,7 +28,7 @@ export default function Navbar() {
           <span className="text-lg font-semibold tracking-tight text-white">
             Prep<span className="text-indigo-400">Pilot</span>
           </span>
-        </a>
+        </Link>
 
         {/* Desktop Navigation */}
         <nav
@@ -47,19 +48,19 @@ export default function Navbar() {
 
         {/* Desktop CTA Actions */}
         <div className="hidden items-center gap-3 md:flex">
-          <a
-            href="#preview"
+          <Link
+            to="/login"
             className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/5 hover:text-white"
           >
-            Live Preview
-          </a>
-          <a
-            href="#get-started"
+            Sign In
+          </Link>
+          <Link
+            to="/register"
             className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/20 ring-1 ring-white/15 transition-all duration-200 hover:brightness-110"
           >
-            Start Preparing
+            Get Started
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
 
         {/* Mobile Menu Button */}
@@ -98,21 +99,21 @@ export default function Navbar() {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4">
-            <a
-              href="#preview"
+            <Link
+              to="/login"
               onClick={closeMobileMenu}
               className="rounded-lg border border-white/10 bg-zinc-900 px-4 py-2.5 text-center text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
             >
-              Explore Workspace Preview
-            </a>
-            <a
-              href="#get-started"
+              Sign In
+            </Link>
+            <Link
+              to="/register"
               onClick={closeMobileMenu}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/20"
             >
-              Start Preparing
+              Get Started
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         </div>
       )}

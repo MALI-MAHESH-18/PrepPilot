@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 /**
  * Final call-to-action banner encouraging students to explore the platform.
@@ -31,18 +32,18 @@ export default function CtaSection() {
             </p>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
-              <a
-                href="#preview"
+              <Link
+                to="/register"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 sm:w-auto"
               >
-                Explore Workspace Preview
+                Get Started Free
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </Link>
               <a
-                href="#features"
+                href="#preview"
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-zinc-100 transition hover:bg-white/10 sm:w-auto"
               >
-                Review All Features
+                Explore Workspace Preview
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
