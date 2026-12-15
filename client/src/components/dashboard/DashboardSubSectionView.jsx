@@ -1,18 +1,18 @@
 import {
   BarChart3,
   Calendar,
-  CheckCircle2,
+  LogOut,
   Mail,
   MessageSquare,
-  Target,
+  ShieldCheck,
   User,
 } from "lucide-react";
 import {
-  DEMO_STUDENT_PROFILE,
   DSA_SAMPLE_PROBLEMS,
   INTERVIEW_PREP_ITEMS,
   WEEKLY_STUDY_HOURS,
 } from "../../data/dashboardData.js";
+import { getUserInitials } from "../../utils/userHelpers.js";
 import DsaProgressCard from "./DsaProgressCard.jsx";
 import RecentApplicationsCard from "./RecentApplicationsCard.jsx";
 
@@ -23,9 +23,10 @@ const PROBLEM_STATUS_STYLES = {
 };
 
 /**
- * Frontend-only demo views for the five secondary sidebar sections.
+ * Secondary sidebar section views.
+ * Profile displays authenticated user data from MongoDB; prep modules use Phase 4 demo data.
  */
-export default function DashboardSubSectionView({ section }) {
+export default function DashboardSubSectionView({ section, user, onLogout }) {
   if (section === "dsa") {
     return (
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -38,7 +39,7 @@ export default function DashboardSubSectionView({ section }) {
                 Sample Problem Queue
               </h2>
               <p className="mt-0.5 text-xs text-zinc-400">
-                Frontend-only demonstration list (no persistence)
+                Frontend-only demonstration list (Phase 6 adds persistence)
               </p>
             </div>
             <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300">
@@ -177,73 +178,71 @@ export default function DashboardSubSectionView({ section }) {
     );
   }
 
+  const displayName = user?.fullName || "Authenticated Student";
+  const displayEmail = user?.email || "";
+  const initials = getUserInitials(displayName);
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString()
+    : "Active Session";
+
   return (
     <section className="rounded-2xl border border-white/10 bg-zinc-900/60 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div className="flex items-center gap-4">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-bold text-white shadow-lg shadow-indigo-500/25">
-            {DEMO_STUDENT_PROFILE.initials}
+            {initials}
           </span>
           <div>
-            <h2 className="text-lg font-semibold text-white">
-              {DEMO_STUDENT_PROFILE.name}
-            </h2>
-            <p className="text-xs text-zinc-400">
-              {DEMO_STUDENT_PROFILE.cohort}
-            </p>
+            <h2 className="text-lg font-semibold text-white">{displayName}</h2>
+            <p className="text-xs text-zinc-400">{displayEmail}</p>
           </div>
         </div>
 
-        <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
-          Generic Demo Profile • No Auth Connected
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Verified MongoDB Account
+          </span>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            Sign Out
+          </button>
+        </div>
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-white/10 bg-zinc-950/75 p-4">
           <p className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <Mail className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
-            Demo Email
+            <User className="h-3.5 w-3.5 text-indigo-400" aria-hidden="true" />
+            Full Name
           </p>
-          <p className="mt-2 text-sm font-medium text-white">
-            {DEMO_STUDENT_PROFILE.email}
+          <p className="mt-2 text-sm font-medium text-white">{displayName}</p>
+        </div>
+
+        <div className="rounded-xl border border-white/10 bg-zinc-950/75 p-4">
+          <p className="flex items-center gap-1.5 text-xs text-zinc-400">
+            <Mail className="h-3.5 w-3.5 text-violet-400" aria-hidden="true" />
+            Account Email
+          </p>
+          <p className="mt-2 truncate text-sm font-medium text-white">
+            {displayEmail}
           </p>
         </div>
 
         <div className="rounded-xl border border-white/10 bg-zinc-950/75 p-4">
           <p className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <Target
-              className="h-3.5 w-3.5 text-violet-400"
+            <Calendar
+              className="h-3.5 w-3.5 text-emerald-400"
               aria-hidden="true"
             />
-            Target Role
+            Member Since
           </p>
-          <p className="mt-2 text-sm font-medium text-white">
-            {DEMO_STUDENT_PROFILE.targetRole}
-          </p>
+          <p className="mt-2 text-sm font-medium text-white">{memberSince}</p>
         </div>
-
-        <div className="rounded-xl border border-white/10 bg-zinc-950/75 p-4">
-          <p className="flex items-center gap-1.5 text-xs text-zinc-400">
-            <User className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-            Cohort Year
-          </p>
-          <p className="mt-2 text-sm font-medium text-white">
-            {DEMO_STUDENT_PROFILE.graduationYear}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-white/10 bg-zinc-950/60 p-4 text-xs text-zinc-400">
-        <CheckCircle2
-          className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400"
-          aria-hidden="true"
-        />
-        <p>
-          Profile editing, real authentication, and MongoDB persistence will be
-          added in upcoming phases. All details displayed here are generic
-          frontend demo placeholders.
-        </p>
       </div>
     </section>
   );

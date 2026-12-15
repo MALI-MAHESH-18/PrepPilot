@@ -1,21 +1,25 @@
-import { Bell, ChevronDown, Menu } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu } from "lucide-react";
 import { useState } from "react";
-import {
-  DEMO_NOTIFICATIONS,
-  DEMO_STUDENT_PROFILE,
-} from "../../data/dashboardData.js";
+import { DEMO_NOTIFICATIONS } from "../../data/dashboardData.js";
+import { getUserInitials } from "../../utils/userHelpers.js";
 
 /**
  * Sticky dashboard topbar with mobile menu button, section title,
- * demo notification popover, and generic demo student profile area.
+ * demo notification popover, authenticated user pill, and sign out action.
  */
 export default function DashboardTopbar({
   title,
   subtitle,
+  user,
   onOpenMobileSidebar,
   onOpenProfile,
+  onLogout,
 }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+
+  const displayName = user?.fullName || "Student";
+  const displayEmail = user?.email || "";
+  const initials = getUserInitials(displayName);
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-zinc-950/85 backdrop-blur-xl">
@@ -37,7 +41,7 @@ export default function DashboardTopbar({
                 {title}
               </h1>
               <span className="hidden rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-300 sm:inline-flex">
-                Mock Data
+                Sample Metrics
               </span>
             </div>
             <p className="hidden truncate text-xs text-zinc-400 sm:block">
@@ -46,8 +50,8 @@ export default function DashboardTopbar({
           </div>
         </div>
 
-        {/* Right: Notifications & Profile Area */}
-        <div className="relative flex shrink-0 items-center gap-2.5 sm:gap-3">
+        {/* Right: Notifications, Authenticated User Pill & Logout */}
+        <div className="relative flex shrink-0 items-center gap-2 sm:gap-3">
           {/* Notification Bell */}
           <div className="relative">
             <button
@@ -99,7 +103,7 @@ export default function DashboardTopbar({
             )}
           </div>
 
-          {/* Generic Demo Profile Pill */}
+          {/* Authenticated User Profile Pill */}
           <button
             type="button"
             onClick={() => {
@@ -109,18 +113,31 @@ export default function DashboardTopbar({
             className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-zinc-900/90 px-2.5 py-1.5 text-left transition hover:border-indigo-500/40 hover:bg-zinc-900"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
-              {DEMO_STUDENT_PROFILE.initials}
+              {initials}
             </span>
-            <div className="hidden sm:block">
-              <p className="text-xs font-semibold text-white">
-                {DEMO_STUDENT_PROFILE.name}
+            <div className="hidden max-w-[140px] sm:block">
+              <p className="truncate text-xs font-semibold text-white">
+                {displayName}
               </p>
-              <p className="text-[10px] text-zinc-400">Frontend Preview</p>
+              <p className="truncate text-[10px] text-zinc-400">
+                {displayEmail}
+              </p>
             </div>
             <ChevronDown
               className="hidden h-3.5 w-3.5 text-zinc-400 sm:block"
               aria-hidden="true"
             />
+          </button>
+
+          {/* Sign Out Button */}
+          <button
+            type="button"
+            onClick={onLogout}
+            aria-label="Sign out"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden md:inline">Sign Out</span>
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -63,12 +64,14 @@ export default function App() {
         <Route
           path="/dashboard"
           element={
-            <DashboardPage
-              status={status}
-              healthData={healthData}
-              errorMessage={errorMessage}
-              onRetryHealth={checkBackend}
-            />
+            <ProtectedRoute>
+              <DashboardPage
+                status={status}
+                healthData={healthData}
+                errorMessage={errorMessage}
+                onRetryHealth={checkBackend}
+              />
+            </ProtectedRoute>
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />

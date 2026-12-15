@@ -1,20 +1,30 @@
-import { ArrowRight, CheckCircle2, Lock, Mail } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, Lock, Mail } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout.jsx";
 import FormInput from "../components/auth/FormInput.jsx";
+import { useAuth } from "../hooks/useAuth.js";
 import { validateLoginForm } from "../utils/authValidation.js";
 
 /**
- * Frontend-only Login page with client-side validation and demo feedback.
+ * Login page integrated with POST /api/auth/login via AuthContext.
  */
 export default function LoginPage() {
+  const { isAuthenticated, authLoading, login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
   const [errors, setErrors] = useState({});
-  const [demoSuccess, setDemoSuccess] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  if (!authLoading && isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -31,30 +41,47 @@ export default function LoginPage() {
       }));
     }
 
-    if (demoSuccess) {
-      setDemoSuccess(false);
+    if (serverError) {
+      setServerError("");
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const validationErrors = validateLoginForm(formData);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setDemoSuccess(false);
+      setServerError("");
       return;
     }
 
     setErrors({});
-    setFormData((prev) => ({ ...prev, password: "" }));
-    setDemoSuccess(true);
+    setServerError("");
+    setIsSubmitting(true);
+
+    try {
+      await login({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      setFormData((prev) => ({ ...prev, password: "" }));
+      const destination = location.state?.from || "/dashboard";
+      navigate(destination, { replace: true });
+    } catch (error) {
+      setServerError(error.message || "Unable to sign in. Please try again.");
+      if (error.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
+        setErrors(error.fieldErrors);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Sign in to preview your PrepPilot placement workspace."
+      subtitle="Sign in to access your PrepPilot placement workspace."
       footer={
         <>
           Don&apos;t have an account?{" "}
@@ -67,33 +94,16 @@ export default function LoginPage() {
         </>
       }
     >
-      {demoSuccess && (
+      {serverError && (
         <div
-          role="status"
-          className="mb-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-200"
+          role="alert"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-200"
         >
-          <div className="flex items-start gap-2.5">
-            <CheckCircle2
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="font-semibold text-emerald-300">
-                Demo login validation passed
-              </p>
-              <p className="mt-1 leading-relaxed text-emerald-200/90">
-                This is a frontend-only preview—no real authentication or
-                backend session was created.
-              </p>
-              <Link
-                to="/dashboard"
-                className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/20 px-3 py-1.5 font-semibold text-emerald-200 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/30"
-              >
-                Open Demo Dashboard
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
+          <AlertCircle
+            className="mt-0.5 h-4 w-4 shrink-0 text-rose-400"
+            aria-hidden="true"
+          />
+          <span>{serverError}</span>
         </div>
       )}
 
@@ -105,7 +115,7 @@ export default function LoginPage() {
           type="email"
           value={formData.email}
           onChange={handleChange}
-          placeholder="student@college.edu"
+          placeholder="student@example.edu"
           autoComplete="email"
           icon={Mail}
           error={errors.email}
@@ -126,13 +136,22 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 transition-all duration-200 hover:brightness-110"
+          disabled={isSubmitting}
+          className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 transition-all duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Sign In (Demo)
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Signing In...
+            </>
+          ) : (
+            <>
+              Sign In
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </>
+          )}
         </button>
       </form>
     </AuthLayout>
   );
 }
-

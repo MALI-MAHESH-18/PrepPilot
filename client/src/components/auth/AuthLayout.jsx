@@ -1,4 +1,4 @@
-import { ArrowLeft, Compass } from "lucide-react";
+import { ArrowLeft, Compass, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 /**
@@ -41,8 +41,9 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
       <main className="relative mx-auto my-8 w-full max-w-md">
         <div className="rounded-2xl border border-white/10 bg-zinc-900/80 p-6 shadow-2xl shadow-black/60 backdrop-blur-xl sm:p-8">
           <div className="text-center">
-            <span className="inline-flex rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-[11px] font-medium text-indigo-300">
-              Frontend Demo • No Real Auth
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-[11px] font-medium text-indigo-300">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Secure Student Account
             </span>
             <h1 className="mt-4 text-2xl font-bold tracking-tight text-white">
               {title}
@@ -60,17 +61,10 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
         </div>
       </main>
 
-      {/* Bottom Demo Link */}
+      {/* Bottom Security Note */}
       <div className="relative mx-auto w-full max-w-md text-center text-xs text-zinc-500">
-        Want to skip directly to the placeholder workspace?{" "}
-        <Link
-          to="/dashboard"
-          className="font-medium text-indigo-400 transition-colors hover:text-indigo-300"
-        >
-          Open Demo Dashboard
-        </Link>
+        Protected with bcrypt password hashing &amp; HttpOnly JWT sessions.
       </div>
     </div>
   );
 }
-
