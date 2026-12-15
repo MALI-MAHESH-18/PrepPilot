@@ -1,6 +1,6 @@
-import { Compass, RefreshCw } from "lucide-react";
+import { Compass } from "lucide-react";
 import { FOOTER_COLUMNS } from "../data/landingData.js";
-import StatusBadge from "./StatusBadge.jsx";
+import HealthStatusCard from "./HealthStatusCard.jsx";
 
 /**
  * Site footer with brand summary, section navigation, and the preserved
@@ -60,46 +60,12 @@ export default function Footer({
 
           {/* Preserved Backend Health Check Panel */}
           <div className="lg:col-span-4">
-            <div className="rounded-2xl border border-white/10 bg-zinc-900/70 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
-                  API Health Check
-                </span>
-                <div className="flex items-center gap-2">
-                  <StatusBadge status={status} />
-                  <button
-                    type="button"
-                    onClick={onRetryHealth}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-indigo-500/40 hover:bg-zinc-700"
-                  >
-                    <RefreshCw
-                      className={`h-3 w-3 ${status === "checking" ? "animate-spin" : ""}`}
-                      aria-hidden="true"
-                    />
-                    Retry
-                  </button>
-                </div>
-              </div>
-
-              {status === "online" && healthData && (
-                <pre className="mt-3 overflow-x-auto rounded-lg border border-white/5 bg-zinc-950/90 p-2.5 text-[11px] text-emerald-300">
-                  {JSON.stringify(healthData, null, 2)}
-                </pre>
-              )}
-
-              {status === "offline" && (
-                <p className="mt-3 text-xs leading-relaxed text-rose-300">
-                  Could not reach <code>GET /api/health</code> ({errorMessage}
-                  ). Make sure the server is running on port 5000.
-                </p>
-              )}
-
-              {status === "checking" && (
-                <p className="mt-3 text-xs text-zinc-400">
-                  Contacting Express backend...
-                </p>
-              )}
-            </div>
+            <HealthStatusCard
+              status={status}
+              healthData={healthData}
+              errorMessage={errorMessage}
+              onRetryHealth={onRetryHealth}
+            />
           </div>
         </div>
 
@@ -111,4 +77,3 @@ export default function Footer({
     </footer>
   );
 }
-
